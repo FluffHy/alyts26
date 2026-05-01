@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+       return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSavedReport(data) {
+      return data.reportId is string && data.reportId.size() <= 256 &&
+             data.title is string && data.title.size() <= 512 &&
+             data.url is string && data.url.size() <= 1024 &&
+             data.userId == request.auth.uid &&
+             data.savedAt == request.time;
+    }
+
+    function isValidFeedback(data) {
+      return data.userId == request.auth.uid &&
+             data.type in ['accuracy_issue', 'system_bug', 'suggestion'] &&
+             data.content is string && data.content.size() <= 2000 &&
+             (!data.keys().hasAny(['reportId']) || (data.reportId is string && data.reportId.size() <= 128)) &&
+             data.createdAt == request.time;
+    }
+
+    match /saved_reports/{saveId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidSavedReport(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /feedback/{feedbackId} {
+      allow create: if isSignedIn() && isValidFeedback(request.resource.data);
+      allow list, get: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

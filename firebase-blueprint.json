@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "SavedReport": {
+      "title": "SavedReport",
+      "description": "User's saved flood reports for their personal library",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "userId": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "title", "url", "userId", "savedAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "User feedback regarding data accuracy or system issues",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "description": "accuracy_issue, system_bug, suggestion" },
+        "content": { "type": "string" },
+        "reportId": { "type": "string", "description": "Optional ID of the report the feedback relates to" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "saved_reports/{saveId}": {
+      "schema": "SavedReport",
+      "description": "Collection of saved reports by users"
+    },
+    "feedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "User-submitted feedback entries"
+    }
+  }
+}

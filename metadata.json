@@ -1,0 +1,6 @@
+{
+  "name": "SelTakip - Sel Kayıtları ve Uyarı Sistemi",
+  "description": "Tarihsel sel kayıtlarını araştırabileceğiniz ve güncel sel uyarılarını takip edebileceğiniz kapsamlı bir sel bilgi platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
